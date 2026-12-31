@@ -1,0 +1,10 @@
+node_modules/
+.env
+.webapp-url
+*.log
+*.tmp
+bot-state.json
+accounts.json
+farm-state.json
+farm.lock
+data/
