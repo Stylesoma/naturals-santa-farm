@@ -1,0 +1,1014 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+<meta name="theme-color" content="#f4f2ec" />
+<title>Santa Catch Farm</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+  :root {
+    --bg: #f4f2ec;
+    --card: #ffffff;
+    --text: #15171a;
+    --muted: #707782;
+    --border: #ece9e0;
+    --input: #eef0f3;
+    --input-text: #15171a;
+    --label: #4d535c;
+    --row: #f2f4f7;
+    --track: #e8ebef;
+    --shadow: 0 10px 28px rgba(20, 22, 30, .07), 0 2px 6px rgba(20, 22, 30, .04);
+    --chip-bg: #fff8dd;
+    --chip-border: #efc53a;
+    --chip-text: #3a2c00;
+    --nav-bg: #ffffff;
+    --green: #178a47;
+    --green-bright: #1fa357;
+    --desc: #6f7680;
+    --status: #4a5058;
+  }
+  body.dark {
+    --bg: #0d0f13;
+    --card: #171b22;
+    --text: #f2f5fa;
+    --muted: #98a2b3;
+    --border: #242a35;
+    --input: #202531;
+    --input-text: #f2f5fa;
+    --label: #c3cad6;
+    --row: #1e232e;
+    --track: #272d3a;
+    --shadow: 0 8px 24px rgba(0, 0, 0, .35);
+    --chip-bg: #2c2510;
+    --chip-border: #6e5815;
+    --chip-text: #ffd95a;
+    --nav-bg: #12151b;
+    --green: #2bb268;
+    --green-bright: #2bb268;
+    --desc: #98a2b3;
+    --status: #aab3c2;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    font-size: 14px;
+    line-height: 1.4;
+    min-height: 100vh;
+    transition: background .2s, color .2s;
+  }
+  #app {
+    max-width: 560px;
+    margin: 0 auto;
+    padding: 10px 12px calc(92px + env(safe-area-inset-bottom));
+  }
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 15px 15px 16px;
+    margin-bottom: 14px;
+    box-shadow: var(--shadow);
+    transition: background .2s, border-color .2s;
+  }
+  .card-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
+  .head-title {
+    display: flex; align-items: center; gap: 7px;
+    font-size: 12.5px; font-weight: 800; letter-spacing: .35px; color: var(--text);
+    text-transform: uppercase; line-height: 1.25;
+  }
+  .head-title .ico { display: inline-flex; width: 17px; height: 17px; color: var(--muted); flex: 0 0 auto; }
+  .head-title .ico svg { width: 100%; height: 100%; }
+  .add-btn {
+    flex: 0 0 auto;
+    border: 1.5px solid var(--chip-border);
+    background: var(--chip-bg);
+    color: var(--chip-text);
+    font-weight: 800;
+    font-size: 12px;
+    border-radius: 999px;
+    padding: 7px 12px;
+    cursor: pointer;
+    display: inline-flex; align-items: center; gap: 5px;
+    white-space: nowrap;
+  }
+  .add-btn:active { transform: scale(.97); }
+  .desc, .empty-note { font-size: 12.5px; color: var(--desc); margin: 2px 0 10px; line-height: 1.5; }
+  .empty-note { margin-bottom: 8px; }
+  .mini-label { display: block; font-size: 11.5px; font-weight: 800; color: var(--label); margin: 10px 0 6px; letter-spacing: .1px; }
+  .input {
+    width: 100%;
+    background: var(--input);
+    border: 1.5px solid transparent;
+    border-radius: 12px;
+    padding: 13px 14px;
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--input-text);
+    outline: none;
+    font-family: inherit;
+    transition: border-color .15s, background .2s;
+  }
+  .input::placeholder { color: var(--muted); font-weight: 600; }
+  .input:focus { border-color: #efc53a; }
+  .btn-yellow {
+    width: 100%;
+    margin-top: 10px;
+    border: none;
+    border-radius: 12px;
+    padding: 14px 12px;
+    background: linear-gradient(180deg, #ffd94a 0%, #f6b600 100%);
+    color: #352800;
+    font-weight: 800;
+    font-size: 14.5px;
+    font-family: inherit;
+    display: flex; align-items: center; justify-content: center; gap: 8px;
+    cursor: pointer;
+    box-shadow: 0 6px 14px rgba(246, 182, 0, .28), inset 0 1px 0 rgba(255,255,255,.45);
+    text-decoration: none;
+  }
+  .btn-yellow:active { transform: scale(.985); }
+  .btn-yellow:disabled { opacity: .65; }
+  .btn-yellow svg { width: 17px; height: 17px; }
+  .spinner {
+    width: 15px; height: 15px; border-radius: 50%;
+    border: 2px solid rgba(0,0,0,.25); border-top-color: #352800;
+    display: inline-block; animation: spin .8s linear infinite; flex: 0 0 auto;
+  }
+  .btn-verify .spinner, .btn-run .spinner { border-color: rgba(255,255,255,.4); border-top-color: #fff; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .hidden { display: none !important; }
+
+  /* accounts list */
+  .accounts-list { display: flex; flex-direction: column; gap: 8px; margin-bottom: 10px; }
+  .accounts-list:empty { display: none; }
+  .acct-row {
+    display: flex; align-items: center; gap: 10px;
+    background: var(--row);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 10px 10px 10px 12px;
+  }
+  .acct-main { flex: 1; min-width: 0; }
+  .acct-top { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .acct-num { font-weight: 800; font-size: 14px; }
+  .badge { font-size: 9.5px; font-weight: 800; padding: 2px 6px; border-radius: 999px; letter-spacing: .3px; }
+  .badge.ok { background: rgba(28, 154, 82, .14); color: #178a47; }
+  .badge.warn { background: rgba(224, 90, 60, .16); color: #c8442f; }
+  body.dark .badge.ok { color: #3ddb87; }
+  body.dark .badge.warn { color: #ff8a73; }
+  .acct-sub { font-size: 11.5px; color: var(--muted); margin-top: 2px; line-height: 1.45; word-break: break-word; }
+  .acct-warn { font-size: 11.5px; color: #c8442f; font-weight: 700; margin-top: 2px; }
+  body.dark .acct-warn { color: #ff8a73; }
+  .acct-actions { display: flex; gap: 6px; flex: 0 0 auto; }
+  .icon-btn {
+    width: 34px; height: 34px; border-radius: 10px;
+    border: 1px solid var(--border); background: var(--card);
+    color: var(--text); font-size: 15px; font-weight: 800; cursor: pointer;
+    display: inline-flex; align-items: center; justify-content: center;
+  }
+  .icon-btn.danger { color: #c8442f; }
+  .icon-btn:disabled { opacity: .4; }
+  .icon-btn:active { transform: scale(.95); }
+
+  /* OTP box */
+  .otp-box {
+    margin-top: 10px; padding: 12px;
+    background: var(--row); border: 1px dashed var(--chip-border); border-radius: 14px;
+  }
+  .otp-sent { font-size: 12px; color: var(--label); font-weight: 700; margin-bottom: 8px; }
+  .otp-row { display: flex; gap: 8px; }
+  .otp-row .input { flex: 1; padding: 12px 12px; letter-spacing: 2px; }
+  .otp-input { text-align: center; }
+  .btn-verify {
+    flex: 0 0 auto; border: none; border-radius: 12px; padding: 12px 18px;
+    background: linear-gradient(180deg, #21a458 0%, #15803f 100%);
+    color: #fff; font-weight: 800; font-size: 14px; font-family: inherit; cursor: pointer;
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    box-shadow: 0 5px 12px rgba(21, 128, 63, .25);
+  }
+  .btn-verify:active { transform: scale(.98); }
+  .btn-verify:disabled { opacity: .65; }
+  .otp-actions { display: flex; justify-content: space-between; align-items: center; margin-top: 8px; }
+  .link-btn {
+    background: none; border: none; padding: 4px 2px; font-size: 12.5px; font-weight: 800;
+    color: #9a6b00; font-family: inherit; cursor: pointer;
+  }
+  body.dark .link-btn { color: #ffd95a; }
+  .link-btn.muted { color: var(--muted); }
+  .link-btn:disabled, .link-btn.disabled { opacity: .5; }
+  .otp-err { color: #c8442f; font-size: 12px; font-weight: 700; margin-top: 6px; min-height: 0; }
+  body.dark .otp-err { color: #ff8a73; }
+
+  /* card 2 */
+  .status-tag { font-size: 12px; font-weight: 800; color: var(--status); letter-spacing: .4px; }
+  .status-tag.running { color: var(--green); }
+  .mode-row { display: flex; gap: 10px; margin: 8px 0 10px; }
+  .mode-btn {
+    flex: 1; border-radius: 12px; padding: 12px 8px;
+    font-family: inherit; font-size: 13.5px; font-weight: 800; cursor: pointer;
+    display: flex; align-items: center; justify-content: center; gap: 7px;
+    border: 1.5px solid var(--border); background: var(--row); color: var(--text);
+  }
+  .mode-btn svg { width: 16px; height: 16px; }
+  .mode-btn.selected {
+    border-color: var(--chip-border); background: var(--chip-bg); color: var(--chip-text);
+    box-shadow: 0 3px 10px rgba(239, 197, 58, .22);
+  }
+  .mode-btn.locked { background: var(--row); color: var(--muted); border-color: var(--border); }
+  .toggle-row {
+    display: flex; align-items: center; gap: 11px;
+    background: var(--row); border-radius: 14px; padding: 11px 12px; margin-bottom: 9px;
+    border: 1px solid var(--border);
+  }
+  .toggle-ico { display: inline-flex; width: 20px; height: 20px; color: var(--text); flex: 0 0 auto; }
+  .toggle-ico svg { width: 100%; height: 100%; }
+  .toggle-text { flex: 1; min-width: 0; }
+  .toggle-title { font-size: 13px; font-weight: 800; color: var(--text); line-height: 1.3; }
+  .toggle-sub { font-size: 11px; color: var(--muted); line-height: 1.35; margin-top: 1px; }
+  .switch {
+    flex: 0 0 auto; width: 46px; height: 27px; border-radius: 999px; border: none;
+    background: #d7dbe2; position: relative; cursor: pointer; padding: 0;
+    transition: background .18s;
+  }
+  body.dark .switch { background: #3a4150; }
+  .switch.on { background: linear-gradient(180deg, #23a55a, #178a47); }
+  .switch .knob {
+    position: absolute; top: 3px; left: 3px; width: 21px; height: 21px; border-radius: 50%;
+    background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,.28); transition: transform .18s;
+  }
+  .switch.on .knob { transform: translateX(19px); }
+  .progress-meta { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-top: 12px; font-size: 12px; font-weight: 800; color: var(--status); }
+  .progress-track { height: 9px; background: var(--track); border-radius: 999px; margin: 8px 0 14px; overflow: hidden; }
+  .progress-fill { height: 100%; width: 0%; border-radius: 999px; background: linear-gradient(90deg, #f6b600, #1fa357); transition: width .4s ease; }
+  .btn-run {
+    width: 100%; border: none; border-radius: 14px; padding: 15px 12px;
+    background: linear-gradient(180deg, #21a458 0%, #15803f 100%);
+    color: #fff; font-weight: 800; font-size: 15.5px; font-family: inherit; cursor: pointer;
+    display: flex; align-items: center; justify-content: center; gap: 8px;
+    box-shadow: 0 8px 18px rgba(21, 128, 63, .28), inset 0 1px 0 rgba(255,255,255,.22);
+    letter-spacing: .1px;
+  }
+  .btn-run.stop { background: linear-gradient(180deg, #e05a4f 0%, #b8322a 100%); box-shadow: 0 8px 18px rgba(184, 50, 42, .28), inset 0 1px 0 rgba(255,255,255,.2); }
+  .btn-run:active { transform: scale(.985); }
+  .btn-run:disabled { opacity: .7; }
+
+  /* views */
+  .view { display: none; }
+  .view.active { display: block; }
+
+  /* leaderboard */
+  .lb-list { display: flex; flex-direction: column; gap: 8px; }
+  .lb-row { display: flex; align-items: center; gap: 10px; background: var(--row); border: 1.5px solid var(--border); border-radius: 14px; padding: 10px 12px; }
+  .lb-row.me { border-color: var(--chip-border); background: var(--chip-bg); }
+  .lb-rank { width: 30px; text-align: center; font-weight: 800; font-size: 15px; flex: 0 0 auto; }
+  .lb-main { flex: 1; min-width: 0; }
+  .lb-name { font-weight: 800; font-size: 13.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .lb-sub { font-size: 11px; color: var(--muted); margin-top: 1px; }
+  .lb-pts { font-weight: 800; font-size: 14px; text-align: right; flex: 0 0 auto; }
+  .lb-pts span { display: block; font-size: 10px; color: var(--muted); font-weight: 700; }
+  .lb-empty { text-align: center; color: var(--muted); font-size: 12.5px; padding: 18px 8px; }
+  .you { font-size: 9.5px; background: var(--green); color: #fff; border-radius: 999px; padding: 1px 6px; vertical-align: middle; margin-left: 4px; }
+
+  /* refer */
+  .refer-count { text-align: center; padding: 8px 0 14px; }
+  .refer-count .big { font-size: 40px; font-weight: 800; line-height: 1; color: var(--green); }
+  .refer-count .sub { font-size: 12px; color: var(--muted); font-weight: 700; margin-top: 4px; }
+  .ref-link {
+    background: var(--input); border-radius: 12px; padding: 12px 13px; font-size: 12.5px; font-weight: 700;
+    color: var(--text); word-break: break-all; user-select: all; margin-bottom: 10px;
+  }
+  .ref-btns { display: flex; gap: 10px; }
+  .ref-btns .btn-yellow, .ref-btns .btn-verify { flex: 1; margin-top: 0; }
+
+  /* bottom nav */
+  .bottom-nav {
+    position: fixed; left: 50%; bottom: 0; transform: translateX(-50%);
+    width: 100%; max-width: 560px; z-index: 50;
+    background: var(--nav-bg); border-top: 1px solid var(--border);
+    display: flex; padding: 6px 6px calc(6px + env(safe-area-inset-bottom));
+    box-shadow: 0 -6px 20px rgba(20, 22, 30, .05);
+  }
+  .nav-item {
+    flex: 1; background: none; border: none; font-family: inherit; cursor: pointer;
+    display: flex; flex-direction: column; align-items: center; gap: 2px;
+    color: var(--muted); font-size: 11.5px; font-weight: 800; padding: 6px 4px; border-radius: 12px;
+  }
+  .nav-item svg { width: 22px; height: 22px; }
+  .nav-item.active { color: var(--green); }
+
+  /* toast */
+  .toast {
+    position: fixed; left: 50%; bottom: calc(86px + env(safe-area-inset-bottom));
+    transform: translate(-50%, 8px); z-index: 100;
+    background: #1f2430; color: #fff; font-size: 13px; font-weight: 700;
+    padding: 10px 16px; border-radius: 999px; max-width: min(88vw, 480px); text-align: center;
+    opacity: 0; pointer-events: none; transition: opacity .2s, transform .2s;
+    box-shadow: 0 8px 22px rgba(0, 0, 0, .25); line-height: 1.4;
+  }
+  .toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+  /* auth gate */
+  .auth-gate {
+    position: fixed; inset: 0; z-index: 200; background: var(--bg);
+    display: flex; align-items: center; justify-content: center; padding: 24px;
+  }
+  .auth-card { max-width: 360px; text-align: center; }
+  .auth-emoji { font-size: 52px; margin-bottom: 8px; }
+  .auth-card h2 { margin: 0 0 8px; font-size: 20px; }
+  .auth-card p { color: var(--muted); font-size: 13.5px; line-height: 1.55; margin: 0 0 16px; }
+
+  .flash { animation: flash .9s ease; }
+  @keyframes flash { 0%,100% { box-shadow: var(--shadow); } 30% { box-shadow: 0 0 0 3px rgba(246,182,0,.55); } }
+</style>
+</head>
+<body>
+<div id="app">
+  <!-- ============ FARM TAB ============ -->
+  <main id="view-farm" class="view active">
+    <section class="card" id="card-numbers">
+      <div class="card-head">
+        <div class="head-title">
+          <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7"/></svg></span>
+          <span>1. NATURALS NUMBERS ( <span id="linkedCount">0</span> LINKED)</span>
+        </div>
+        <button class="add-btn" id="btnAddNumber">＋ Add Number</button>
+      </div>
+      <p class="empty-note" id="emptyNote">Koi Naturals number link nahi hai. Neeche OTP se number add karein — add hote hi farming auto-start ho jayegi.</p>
+      <div id="accountsList" class="accounts-list"></div>
+      <div id="addForm">
+        <label class="mini-label" for="mobileInput">Add / Re-Login Naturals Number (WhatsApp OTP)</label>
+        <input id="mobileInput" class="input" type="tel" inputmode="numeric" maxlength="10" placeholder="10-digit Naturals Mobile Number" autocomplete="off" />
+        <button id="btnSendOtp" class="btn-yellow" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2.5" width="12" height="19" rx="2.5"/><path d="M10.5 18.5h3"/></svg>
+          <span>Send WhatsApp OTP</span>
+        </button>
+        <div id="otpBox" class="otp-box hidden">
+          <div class="otp-sent" id="otpSentText">WhatsApp par 4-digit OTP bheja gaya</div>
+          <div class="otp-row">
+            <input id="otpInput" class="input otp-input" type="text" inputmode="numeric" maxlength="6" placeholder="4-digit OTP" autocomplete="one-time-code" />
+            <button id="btnVerifyOtp" class="btn-verify" type="button">Verify</button>
+          </div>
+          <div class="otp-err" id="otpErr"></div>
+          <div class="otp-actions">
+            <button id="btnResend" class="link-btn" type="button">Resend OTP</button>
+            <button id="btnCancelOtp" class="link-btn muted" type="button">Cancel</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="card" id="card-play">
+      <div class="card-head">
+        <div class="head-title">
+          <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 3 8l9 5 9-5-9-5z"/><path d="m3 13 9 5 9-5"/><path d="m3 17.5 9 5 9-5" opacity=".55"/></svg></span>
+          <span>2. PARALLEL GAMEPLAY ( <span id="playCount">0</span> NUMBERS)</span>
+        </div>
+        <span class="status-tag" id="jobStatus">IDLE</span>
+      </div>
+      <div class="mode-row">
+        <button class="mode-btn selected" id="modeNormal" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 3 8l9 5 9-5-9-5z"/><path d="m3 13 9 5 9-5"/><path d="m3 17.5 9 5 9-5" opacity=".55"/></svg>
+          3x Normal
+        </button>
+        <button class="mode-btn locked" id="modeFast" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4.5" y="10.5" width="15" height="10" rx="2.5"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/></svg>
+          5x Fast · ₹2
+        </button>
+      </div>
+      <p class="desc">Har number ki apni separate quota hoti hai. Naya number add hote hi farming auto-start ho jati hai aur sabhi linked numbers parallel chalte hain. Har ghante :01 IST par sabhi add kiye numbers apne aap free farm hote hain.</p>
+      <div class="toggle-row">
+        <span class="toggle-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 7 3 9H3c0-2 3-2 3-9z"/><path d="M10.3 21a1.9 1.9 0 0 0 3.4 0"/></svg></span>
+        <div class="toggle-text">
+          <div class="toggle-title">+1,000 Pts Hourly DM Alerts</div>
+          <div class="toggle-sub">Har 1,000 pts complete hone par Telegram DM bheje</div>
+        </div>
+        <button class="switch on" id="swAlerts" type="button" role="switch" aria-checked="true"><span class="knob"></span></button>
+      </div>
+      <div class="toggle-row">
+        <span class="toggle-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a7 7 0 0 0 10.5 10.5z"/></svg></span>
+        <div class="toggle-text">
+          <div class="toggle-title">Dark Mode</div>
+          <div class="toggle-sub">Switch between Light &amp; Dark Blinkit theme</div>
+        </div>
+        <button class="switch" id="swDark" type="button" role="switch" aria-checked="false"><span class="knob"></span></button>
+      </div>
+      <div class="progress-meta">
+        <span id="progPts">0 / 0 pts</span>
+        <span id="progStats">0 running · 0 OK · 0 fail</span>
+      </div>
+      <div class="progress-track"><div class="progress-fill" id="progFill"></div></div>
+      <button class="btn-run" id="btnRun" type="button">▶ Run All Parallel</button>
+    </section>
+  </main>
+
+  <!-- ============ TOP USERS TAB ============ -->
+  <main id="view-top" class="view">
+    <section class="card">
+      <div class="card-head">
+        <div class="head-title">
+          <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 21h8"/><path d="M12 17v4"/><path d="M7 4h10v4a5 5 0 0 1-10 0V4z"/><path d="M7 6H4a2 2 0 0 0 0 4h1"/><path d="M17 6h3a2 2 0 0 1 0 4h-1"/></svg></span>
+          <span>TOP USERS</span>
+        </div>
+        <button class="add-btn" id="btnRefreshTop" type="button">↻ Refresh</button>
+      </div>
+      <p class="desc">Sabse zyada points farm karne wale players (sab Telegram users ka total).</p>
+      <div id="leaderboard" class="lb-list"><div class="lb-empty">Loading…</div></div>
+    </section>
+  </main>
+
+  <!-- ============ REFER TAB ============ -->
+  <main id="view-refer" class="view">
+    <section class="card">
+      <div class="card-head">
+        <div class="head-title">
+          <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="8" width="18" height="4" rx="1"/><path d="M12 8v13"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/><path d="M7.5 8a2.5 2.5 0 0 1 0-5C11 3 12 8 12 8s1-5 4.5-5a2.5 2.5 0 0 1 0 5"/></svg></span>
+          <span>REFER &amp; INVITE</span>
+        </div>
+      </div>
+      <p class="desc">Doston ko <b>@<span class="botname">natural345_bot</span></b> par invite karein — app sabke liye free hai. Har Telegram user ke numbers, sessions aur farm bilkul alag aur private rehte hain.</p>
+      <div class="refer-count">
+        <div class="big" id="refCount">0</div>
+        <div class="sub">dost joined</div>
+      </div>
+      <label class="mini-label">Aapka invite link</label>
+      <div class="ref-link" id="refLink">…</div>
+      <div class="ref-btns">
+        <button class="btn-yellow" id="btnCopyRef" type="button">📋 Copy Link</button>
+        <button class="btn-verify" id="btnShareRef" type="button">📤 Share</button>
+      </div>
+    </section>
+  </main>
+
+  <nav class="bottom-nav">
+    <button class="nav-item active" data-tab="farm" type="button">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21v-8"/><path d="M12 13c0-4.2 2.8-7 8-7 0 4.2-3.2 7-8 7z"/><path d="M12 16.5c0-3.4-2.6-6-7-6 0 3.6 2.8 6 7 6z"/></svg>
+      <span>Farm</span>
+    </button>
+    <button class="nav-item" data-tab="top" type="button">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 21h8"/><path d="M12 17v4"/><path d="M7 4h10v4a5 5 0 0 1-10 0V4z"/><path d="M7 6H4a2 2 0 0 0 0 4h1"/><path d="M17 6h3a2 2 0 0 1 0 4h-1"/></svg>
+      <span>Top Users</span>
+    </button>
+    <button class="nav-item" data-tab="refer" type="button">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="8" width="18" height="4" rx="1"/><path d="M12 8v13"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/><path d="M7.5 8a2.5 2.5 0 0 1 0-5C11 3 12 8 12 8s1-5 4.5-5a2.5 2.5 0 0 1 0 5"/></svg>
+      <span>Refer</span>
+    </button>
+  </nav>
+</div>
+
+<div id="toast" class="toast"></div>
+<div id="authGate" class="auth-gate hidden">
+  <div class="auth-card">
+    <div class="auth-emoji">🎅</div>
+    <h2>Telegram ke andar kholein</h2>
+    <p>Ye Mini App Telegram bot <b>@<span class="botname">natural345_bot</span></b> se kholein. Neeche button dabayein, phir chat me <b>Open App</b> menu button chunein.</p>
+    <a class="btn-yellow" id="authLink" href="https://t.me/natural345_bot" target="_blank" rel="noopener">Open Bot on Telegram</a>
+  </div>
+</div>
+
+<script>
+(function () {
+  'use strict';
+  const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
+  let initData = '';
+  try { initData = (tg && tg.initData) || new URLSearchParams(location.search).get('initData') || ''; } catch (e) { initData = ''; }
+  if (tg) {
+    try { tg.ready(); tg.expand(); tg.disableVerticalSwipes && tg.disableVerticalSwipes(); } catch (e) {}
+    try { document.body.classList.toggle('dark', tg.colorScheme === 'dark'); } catch (e) {}
+  }
+
+  const state = {
+    me: null, tab: 'farm', adding: false, sending: false, verifying: false,
+    otpMobile: null, otpSentAt: 0, pollTimer: null, cdTimer: null, toastTimer: null,
+    lastRunning: false, starting: false, stopping: false, topData: null, topLoading: false,
+  };
+
+  const $ = (id) => document.getElementById(id);
+  const fmt = (n) => Number(n || 0).toLocaleString('en-IN');
+  const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  function hhmm(iso) { const m = String(iso || '').match(/T(\d{2}:\d{2})/); return m ? m[1] : ''; }
+  function maskMobile(m) { const d = String(m || '').replace(/\D/g, ''); return d.length === 10 ? '+91 ' + d.slice(0, 2) + '•••••' + d.slice(-3) : String(m || ''); }
+  function digits(v, max) { let d = String(v || '').replace(/\D/g, ''); if (max) d = d.slice(0, max); return d; }
+
+  function toast(msg, ms) {
+    const el = $('toast');
+    el.textContent = msg;
+    el.classList.add('show');
+    clearTimeout(state.toastTimer);
+    state.toastTimer = setTimeout(() => el.classList.remove('show'), ms || 2800);
+  }
+
+  function showAuthGate() {
+    const gate = $('authGate');
+    gate.classList.remove('hidden');
+    const link = $('authLink');
+    // keep default link; update if bot username known
+    if (state.me && state.me.app && state.me.app.botUsername) link.href = 'https://t.me/' + state.me.app.botUsername;
+  }
+
+  async function api(path, opts) {
+    opts = opts || {};
+    let res;
+    try {
+      res = await fetch(path, {
+        method: opts.method || 'GET',
+        headers: { 'content-type': 'application/json', 'x-telegram-init-data': initData },
+        body: opts.body ? JSON.stringify(opts.body) : undefined,
+        cache: 'no-store',
+      });
+    } catch (e) {
+      return { ok: false, code: 'network', message: 'Network error — internet check karein.' };
+    }
+    let data = null;
+    try { data = await res.json(); } catch (e) { data = { ok: false, message: 'Bad server response' }; }
+    if (res.status === 401) { showAuthGate(); throw new Error('unauthorized'); }
+    return data;
+  }
+
+  // ---------- loading / polling ----------
+  async function loadMe(forceLive, silent) {
+    if (!initData) { showAuthGate(); return; }
+    try {
+      const data = await api('/api/me' + (forceLive ? '?live=1' : ''));
+      if (!data || !data.ok) { if (!silent) toast((data && data.message) || 'Load nahi hua'); return; }
+      const wasRunning = state.lastRunning;
+      state.me = data;
+      state.lastRunning = !!(data.job && data.job.running);
+      renderAll();
+      if (wasRunning && !state.lastRunning) {
+        const j = data.job || {};
+        toast('✅ Run complete — ' + fmt(j.pts) + ' pts (' + (j.okPlays || 0) + ' OK' + (j.failPlays ? ', ' + j.failPlays + ' fail' : '') + ')', 4200);
+        setTimeout(() => loadMe(true, true), 1500);
+      }
+    } catch (e) {
+      if (String(e && e.message) !== 'unauthorized' && !silent) console.warn(e);
+    }
+    schedulePoll();
+  }
+  function schedulePoll() {
+    clearTimeout(state.pollTimer);
+    const running = !!(state.me && state.me.job && state.me.job.running);
+    const delay = running ? 2500 : (state.tab === 'top' ? 30000 : 12000);
+    state.pollTimer = setTimeout(() => loadMe(false, true), delay);
+  }
+
+  // ---------- rendering ----------
+  function renderAll() {
+    const me = state.me;
+    if (!me) return;
+    document.body.classList.toggle('dark', !!(me.prefs && me.prefs.darkMode));
+    document.querySelectorAll('.botname').forEach((el) => { el.textContent = (me.app && me.app.botUsername) || 'natural345_bot'; });
+    const accounts = me.accounts || [];
+    $('linkedCount').textContent = accounts.length;
+    $('playCount').textContent = accounts.length;
+
+    // Form visibility: always visible when no numbers linked; otherwise toggled by "+ Add Number".
+    const showForm = state.adding || accounts.length === 0;
+    $('addForm').classList.toggle('hidden', !showForm);
+    $('emptyNote').classList.toggle('hidden', accounts.length > 0);
+    renderAccounts(accounts);
+    renderForm();
+
+    // toggles
+    const alertsOn = !(me.prefs && me.prefs.hourlyAlerts === false);
+    $('swAlerts').classList.toggle('on', alertsOn);
+    $('swAlerts').setAttribute('aria-checked', String(alertsOn));
+    const darkOn = !!(me.prefs && me.prefs.darkMode);
+    $('swDark').classList.toggle('on', darkOn);
+    $('swDark').setAttribute('aria-checked', String(darkOn));
+    renderJob();
+    renderRefer(me);
+  }
+
+  function renderAccounts(accounts) {
+    const list = $('accountsList');
+    const running = !!(state.me && state.me.job && state.me.job.running);
+    list.innerHTML = accounts.map((a) => {
+      const bits = [];
+      const bal = a.wallet && typeof a.wallet.balance === 'number' ? a.wallet.balance : null;
+      if (bal != null) bits.push(fmt(bal) + ' pts' + (a.wallet.value_rupees != null ? ' (₹' + a.wallet.value_rupees + ')' : ''));
+      if (a.hourly && a.hourly.left != null) bits.push('hour ' + a.hourly.left + '/' + (a.hourly.max || 10) + ' left');
+      if (a.hourly && a.hourly.resetsAt) bits.push('reset ' + hhmm(a.hourly.resetsAt));
+      if (a.playsToday != null) bits.push(a.playsToday + ' plays today');
+      if (a.bestScore) bits.push('best ' + a.bestScore);
+      if (running) {
+        const st = a.state || {};
+        bits.push(fmt(st.points) + ' pts farmed · ' + (st.successes || 0) + ' plays');
+      }
+      if (!bits.length) bits.push('linked · ready');
+      const warn = a.needsLogin
+        ? '<div class="acct-warn">⚠️ Login required' + (a.state && a.state.authError ? ' (' + esc(a.state.authError) + ')' : '') + ' — ↻ se re-login karein</div>'
+        : (a.liveError ? '<div class="acct-warn">⚠️ Status unavailable: ' + esc(a.liveError) + '</div>' : '');
+      const badge = a.needsLogin ? '<span class="badge warn">NEEDS LOGIN</span>' : '<span class="badge ok">LINKED</span>';
+      const dis = running ? ' disabled' : '';
+      return '<div class="acct-row">' +
+        '<div class="acct-main">' +
+          '<div class="acct-top"><span class="acct-num">' + esc(a.mobileMasked) + '</span>' + badge + '</div>' +
+          '<div class="acct-sub">' + bits.map(esc).join(' · ') + '</div>' + warn +
+        '</div>' +
+        '<div class="acct-actions">' +
+          '<button class="icon-btn" type="button" data-relogin="' + esc(a.name) + '" title="Re-login"' + dis + '>↻</button>' +
+          '<button class="icon-btn danger" type="button" data-remove="' + esc(a.name) + '" title="Remove"' + dis + '>✕</button>' +
+        '</div>' +
+      '</div>';
+    }).join('');
+  }
+
+  function renderForm() {
+    // restore pending OTP from server after reload
+    const pends = (state.me && state.me.pending) || [];
+    if (!state.otpMobile && pends.length) {
+      const p = pends[0];
+      if (p && p.mobile) {
+        state.otpMobile = p.mobile;
+        state.otpSentAt = Number(p.sentAt) || Date.now();
+        $('mobileInput').value = p.mobile;
+        $('otpBox').classList.remove('hidden');
+        $('otpSentText').textContent = 'WhatsApp par 4-digit OTP bheja gaya → ' + (p.mobileMasked || maskMobile(p.mobile));
+        startCountdown();
+      }
+    }
+  }
+
+  function renderJob() {
+    const j = (state.me && state.me.job) || {};
+    const running = !!j.running;
+    const statusEl = $('jobStatus');
+    statusEl.textContent = running ? 'RUNNING' : 'IDLE';
+    statusEl.classList.toggle('running', running);
+    $('progPts').textContent = fmt(j.pts) + ' / ' + fmt(j.goalPts || 0) + ' pts';
+    $('progStats').textContent = (j.runningAccounts || 0) + ' running · ' + (j.okPlays || 0) + ' OK · ' + (j.failPlays || 0) + ' fail';
+    $('progFill').style.width = Math.max(0, Math.min(100, Number(j.pct) || 0)) + '%';
+    const btn = $('btnRun');
+    btn.classList.toggle('stop', running && !state.stopping);
+    btn.disabled = !!(state.starting || state.stopping);
+    if (state.stopping) btn.innerHTML = '<span class="spinner"></span> Stopping…';
+    else if (state.starting) btn.innerHTML = '<span class="spinner"></span> Starting…';
+    else if (running) btn.innerHTML = '⏹ Stop Farming';
+    else btn.innerHTML = '▶ Run All Parallel';
+  }
+
+  function renderRefer(me) {
+    const ref = me.referrals || state.referrals || {};
+    $('refCount').textContent = ref.count || 0;
+    const link = ref.link || '';
+    $('refLink').textContent = link;
+    state.referrals = ref;
+  }
+
+  // ---------- OTP flow ----------
+  function setBusy(id, busy, busyText) {
+    const b = $(id);
+    if (!b) return;
+    if (busy) {
+      if (!b.dataset.orig) b.dataset.orig = b.innerHTML;
+      b.disabled = true;
+      b.innerHTML = '<span class="spinner"></span> ' + esc(busyText || 'Please wait…');
+    } else {
+      b.disabled = false;
+      if (b.dataset.orig) { b.innerHTML = b.dataset.orig; delete b.dataset.orig; }
+    }
+  }
+
+  function startCountdown() {
+    clearInterval(state.cdTimer);
+    const b = $('btnResend');
+    const tick = () => {
+      if (!state.otpMobile) { clearInterval(state.cdTimer); return; }
+      const left = Math.ceil(30 - (Date.now() - state.otpSentAt) / 1000);
+      if (left > 0) {
+        b.disabled = true;
+        b.classList.add('disabled');
+        b.textContent = 'Resend OTP (' + left + 's)';
+      } else {
+        b.disabled = false;
+        b.classList.remove('disabled');
+        b.textContent = 'Resend OTP';
+      }
+    };
+    tick();
+    state.cdTimer = setInterval(tick, 500);
+  }
+
+  function showOtpBox(masked) {
+    $('otpBox').classList.remove('hidden');
+    $('otpErr').textContent = '';
+    $('otpSentText').textContent = 'WhatsApp par 4-digit OTP bheja gaya' + (masked ? ' → ' + masked : '');
+    $('otpInput').value = '';
+    startCountdown();
+  }
+
+  function hideOtpBox() {
+    state.otpMobile = null;
+    state.otpSentAt = 0;
+    clearInterval(state.cdTimer);
+    $('otpBox').classList.add('hidden');
+    $('otpErr').textContent = '';
+    $('otpInput').value = '';
+    $('btnResend').disabled = false;
+    $('btnResend').classList.remove('disabled');
+    $('btnResend').textContent = 'Resend OTP';
+  }
+
+  async function sendOtpFor(rawMobile) {
+    if (state.sending) return;
+    const mobile = digits(rawMobile, 10);
+    if (!/^[6-9]\d{9}$/.test(mobile)) {
+      toast('Sahi 10-digit mobile number daalein (jaise 9876543210).');
+      $('mobileInput').focus();
+      return;
+    }
+    state.sending = true;
+    setBusy('btnSendOtp', true, 'Sending OTP…');
+    $('otpErr').textContent = '';
+    try {
+      const r = await api('/api/login/send', { method: 'POST', body: { mobile: mobile } });
+      if (!r || !r.ok) {
+        toast((r && r.message) || 'OTP nahi bheja ja saka');
+        return;
+      }
+      state.otpMobile = mobile;
+      state.otpSentAt = Date.now();
+      $('mobileInput').value = mobile;
+      showOtpBox(r.mobileMasked || maskMobile(mobile));
+      $('otpInput').focus();
+      toast('📨 WhatsApp par OTP bhej diya gaya');
+    } catch (e) {
+      if (String(e && e.message) !== 'unauthorized') toast('Network error — dobara try karein');
+    } finally {
+      state.sending = false;
+      setBusy('btnSendOtp', false);
+    }
+  }
+
+  async function verifyOtp() {
+    if (state.verifying) return;
+    const mobile = state.otpMobile || digits($('mobileInput').value, 10);
+    const code = digits($('otpInput').value, 6);
+    if (!state.otpMobile) { toast('Pehle "Send WhatsApp OTP" dabayein.'); return; }
+    if (!/^\d{4,8}$/.test(code)) { toast('4-digit OTP code daalein.'); $('otpInput').focus(); return; }
+    state.verifying = true;
+    setBusy('btnVerifyOtp', true, 'Verifying…');
+    $('otpErr').textContent = '';
+    try {
+      const r = await api('/api/login/verify', { method: 'POST', body: { mobile: mobile, code: code } });
+      if (!r || !r.ok) {
+        const msg = (r && r.message) || 'OTP verify nahi hua';
+        $('otpErr').textContent = msg;
+        toast('❌ ' + msg);
+        return;
+      }
+      hideOtpBox();
+      $('mobileInput').value = '';
+      state.adding = false;
+      const af = r.autoFarm || {};
+      let msg = '✅ Number link ho gaya';
+      if (af.started || af.running) msg += ' — 🚀 auto farming start ho gayi!';
+      else if (af.queued) msg += ' — current run ke baad turant farm hoga';
+      else if (af.code === 'hour_quota_done') msg += ' — is ghante ka quota poora, next hour :01 par farm hoga';
+      if (r.wallet && r.wallet.balance != null) msg += ' · wallet ' + fmt(r.wallet.balance) + ' pts';
+      toast(msg, 4500);
+      await loadMe(false);
+      if (af.started || af.running || af.queued) {
+        try { $('card-play').scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (e) {}
+      }
+    } catch (e) {
+      if (String(e && e.message) !== 'unauthorized') toast('Network error — dobara try karein');
+    } finally {
+      state.verifying = false;
+      setBusy('btnVerifyOtp', false);
+    }
+  }
+
+  async function relogin(name) {
+    const acc = ((state.me && state.me.accounts) || []).find((a) => a.name === name);
+    if (!acc) return;
+    state.adding = true;
+    $('addForm').classList.remove('hidden');
+    $('mobileInput').value = acc.mobile || '';
+    $('card-numbers').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    await sendOtpFor(acc.mobile || acc.name);
+  }
+
+  async function removeAccount(name) {
+    if (!confirm('Number ' + name + ' ko unlink karna hai? Iska session cookie delete ho jayega.')) return;
+    try {
+      const r = await api('/api/accounts/remove', { method: 'POST', body: { name: name } });
+      if (!r || !r.ok) { toast((r && r.message) || 'Remove nahi hua'); return; }
+      toast('🗑 Number unlink ho gaya');
+      await loadMe(true);
+    } catch (e) {
+      if (String(e && e.message) !== 'unauthorized') toast('Network error — dobara try karein');
+    }
+  }
+
+  // ---------- run / stop ----------
+  async function startOrStopFarm() {
+    if (state.starting || state.stopping) return;
+    const me = state.me;
+    if (!me) return;
+    if (me.job && me.job.running) {
+      state.stopping = true; renderJob();
+      try {
+        const r = await api('/api/farm/stop', { method: 'POST' });
+        toast(r && r.ok ? '🛑 Farm stop ho gaya' : ((r && r.message) || 'Kuch run nahi ho raha'));
+        await loadMe(false);
+      } catch (e) {
+        if (String(e && e.message) !== 'unauthorized') toast('Network error — dobara try karein');
+      } finally {
+        state.stopping = false; renderJob();
+      }
+      return;
+    }
+    if (!(me.accounts || []).length) {
+      toast('Pehle koi Naturals number link karein.');
+      $('card-numbers').scrollIntoView({ behavior: 'smooth', block: 'start' });
+      $('card-numbers').classList.remove('flash'); void $('card-numbers').offsetWidth; $('card-numbers').classList.add('flash');
+      if ((me.accounts || []).length === 0) $('mobileInput').focus();
+      return;
+    }
+    state.starting = true; renderJob();
+    try {
+      const r = await api('/api/farm/start', { method: 'POST' });
+      if (!r || !r.ok) {
+        toast((r && r.message) || 'Farm start nahi hua');
+        if (r && r.code === 'already_running') await loadMe(false);
+      } else {
+        toast('🚀 Parallel farm started — sabhi numbers chal rahe hain', 3200);
+        await loadMe(false);
+      }
+    } catch (e) {
+      if (String(e && e.message) !== 'unauthorized') toast('Network error — dobara try karein');
+    } finally {
+      state.starting = false; renderJob();
+    }
+  }
+
+  // ---------- prefs ----------
+  async function toggleAlerts() {
+    const cur = !!(state.me && state.me.prefs && state.me.prefs.hourlyAlerts !== false);
+    const next = !cur;
+    try {
+      const r = await api('/api/prefs', { method: 'POST', body: { hourlyAlerts: next } });
+      if (!r || !r.ok) { toast((r && r.message) || 'Save nahi hua'); return; }
+      state.me.prefs.hourlyAlerts = next;
+      renderAll();
+      toast(next ? '🔔 Hourly DM alerts ON' : '🔕 Hourly DM alerts OFF');
+    } catch (e) {
+      if (String(e && e.message) !== 'unauthorized') toast('Network error — dobara try karein');
+    }
+  }
+
+  async function toggleDark() {
+    const cur = !!(state.me && state.me.prefs && state.me.prefs.darkMode);
+    const next = !cur;
+    document.body.classList.toggle('dark', next);
+    try {
+      const r = await api('/api/prefs', { method: 'POST', body: { darkMode: next } });
+      if (!r || !r.ok) { document.body.classList.toggle('dark', cur); toast((r && r.message) || 'Save nahi hua'); return; }
+      if (state.me) state.me.prefs.darkMode = next;
+      renderAll();
+    } catch (e) {
+      document.body.classList.toggle('dark', cur);
+      if (String(e && e.message) !== 'unauthorized') toast('Network error — dobara try karein');
+    }
+  }
+
+  // ---------- leaderboard ----------
+  async function loadLeaderboard() {
+    if (state.topLoading) return;
+    state.topLoading = true;
+    const box = $('leaderboard');
+    if (!state.topData) box.innerHTML = '<div class="lb-empty">Loading…</div>';
+    try {
+      const r = await api('/api/leaderboard');
+      if (r && r.ok) { state.topData = r; renderLeaderboard(); }
+      else box.innerHTML = '<div class="lb-empty">Leaderboard load nahi hua.</div>';
+    } catch (e) {
+      box.innerHTML = '<div class="lb-empty">Leaderboard load nahi hua.</div>';
+    } finally {
+      state.topLoading = false;
+    }
+  }
+  function renderLeaderboard() {
+    const box = $('leaderboard');
+    const data = state.topData;
+    const rows = (data && data.rows) || [];
+    if (!rows.length) {
+      box.innerHTML = '<div class="lb-empty">Abhi tak koi farm data nahi — pehle number link karke Run dabayein.</div>';
+      return;
+    }
+    const medals = ['🥇', '🥈', '🥉'];
+    box.innerHTML = rows.map((r) => (
+      '<div class="lb-row' + (r.isMe ? ' me' : '') + '">' +
+        '<div class="lb-rank">' + (medals[r.rank - 1] || ('#' + r.rank)) + '</div>' +
+        '<div class="lb-main">' +
+          '<div class="lb-name">' + esc(r.name) + (r.isMe ? '<span class="you">YOU</span>' : '') + '</div>' +
+          '<div class="lb-sub">' + r.accounts + ' number' + (r.accounts === 1 ? '' : 's') + ' · best ' + (r.best || '-') + (r.balance != null ? ' · wallet ' + fmt(r.balance) + ' pts' : '') + '</div>' +
+        '</div>' +
+        '<div class="lb-pts">' + fmt(r.points) + '<span>pts farmed</span></div>' +
+      '</div>'
+    )).join('');
+  }
+
+  // ---------- refer ----------
+  async function copyText(t) {
+    try { await navigator.clipboard.writeText(t); return true; } catch (e) {}
+    try {
+      const ta = document.createElement('textarea');
+      ta.value = t; ta.style.position = 'fixed'; ta.style.opacity = '0';
+      document.body.appendChild(ta); ta.select();
+      let ok = false; try { ok = document.execCommand('copy'); } catch (e) {}
+      ta.remove(); return ok;
+    } catch (e) { return false; }
+  }
+
+  // ---------- events ----------
+  $('btnAddNumber').addEventListener('click', () => {
+    state.adding = true;
+    $('addForm').classList.remove('hidden');
+    $('mobileInput').focus();
+    $('addForm').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  });
+  $('mobileInput').addEventListener('input', (e) => { e.target.value = digits(e.target.value, 10); });
+  $('otpInput').addEventListener('input', (e) => { e.target.value = digits(e.target.value, 6); });
+  $('mobileInput').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); if (state.otpMobile) $('otpInput').focus(); else sendOtpFor($('mobileInput').value); } });
+  $('otpInput').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); verifyOtp(); } });
+  $('btnSendOtp').addEventListener('click', () => sendOtpFor($('mobileInput').value));
+  $('btnVerifyOtp').addEventListener('click', verifyOtp);
+  $('btnResend').addEventListener('click', () => sendOtpFor(state.otpMobile || $('mobileInput').value));
+  $('btnCancelOtp').addEventListener('click', async () => {
+    const m = state.otpMobile;
+    hideOtpBox();
+    if (m) {
+      try { await api('/api/login/cancel', { method: 'POST', body: { mobile: m } }); } catch (e) {}
+      if (state.me && state.me.pending) state.me.pending = state.me.pending.filter((p) => p.mobile !== m);
+    }
+    if (((state.me && state.me.accounts) || []).length > 0) state.adding = false;
+    renderAll();
+  });
+  $('accountsList').addEventListener('click', (e) => {
+    const rb = e.target.closest('[data-relogin]');
+    if (rb) { relogin(rb.getAttribute('data-relogin')); return; }
+    const rm = e.target.closest('[data-remove]');
+    if (rm) { removeAccount(rm.getAttribute('data-remove')); }
+  });
+  $('swAlerts').addEventListener('click', toggleAlerts);
+  $('swDark').addEventListener('click', toggleDark);
+  $('modeNormal').addEventListener('click', () => {
+    document.querySelectorAll('.mode-btn').forEach((b) => b.classList.remove('selected'));
+    $('modeNormal').classList.add('selected');
+    toast('✅ 3x Normal free mode active');
+  });
+  $('modeFast').addEventListener('click', () => {
+    toast('🔒 5x Fast (₹2) paid feature locked — free 3x Normal active');
+  });
+  $('btnRun').addEventListener('click', startOrStopFarm);
+
+  document.querySelectorAll('.nav-item').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const tab = btn.getAttribute('data-tab');
+      state.tab = tab;
+      document.querySelectorAll('.nav-item').forEach((b) => b.classList.toggle('active', b === btn));
+      document.querySelectorAll('.view').forEach((v) => v.classList.toggle('active', v.id === 'view-' + tab));
+      if (tab === 'top') loadLeaderboard();
+      if (tab === 'farm') loadMe(false, true);
+      try { window.scrollTo({ top: 0, behavior: 'smooth' }); } catch (e) { window.scrollTo(0, 0); }
+      schedulePoll();
+    });
+  });
+
+  $('btnRefreshTop').addEventListener('click', () => { state.topData = null; loadLeaderboard(); });
+  $('btnCopyRef').addEventListener('click', async () => {
+    const link = (state.me && state.me.referrals && state.me.referrals.link) || '';
+    if (!link) return;
+    const ok = await copyText(link);
+    toast(ok ? '📋 Invite link copy ho gaya' : 'Copy nahi hua — link select karke copy karein');
+  });
+  $('btnShareRef').addEventListener('click', () => {
+    const link = (state.me && state.me.referrals && state.me.referrals.link) || '';
+    if (!link) return;
+    const share = 'https://t.me/share/url?url=' + encodeURIComponent(link) + '&text=' + encodeURIComponent('Santa Catch Farm — free multi-account auto farm! Join karein 🎅');
+    try {
+      if (tg && tg.openTelegramLink) tg.openTelegramLink(share);
+      else window.open(share, '_blank');
+    } catch (e) { window.open(share, '_blank'); }
+  });
+
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden && initData) loadMe(false, true);
+  });
+
+  // ---------- boot ----------
+  if (!initData) {
+    showAuthGate();
+  } else {
+    loadMe(true);
+  }
+})();
+</script>
+</body>
+</html>
