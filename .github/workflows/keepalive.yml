@@ -1,10 +1,11 @@
 name: keepalive
 
 # Render free web services spin down after 15 minutes without inbound traffic.
-# This pings the public health endpoint every 5 minutes so the hourly auto-farm stays awake.
+# Two offset schedules make it very unlikely that a GitHub cron delay leaves a >15 min gap.
 on:
   schedule:
     - cron: '*/5 * * * *'
+    - cron: '2-59/5 * * * *'
   workflow_dispatch:
 
 concurrency:
