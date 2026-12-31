@@ -1,0 +1,18 @@
+{
+  "name": "naturals-santa-farm",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Naturals Santa Catch auto-farm Mini App + Telegram bot",
+  "main": "render-entry.mjs",
+  "scripts": {
+    "start": "node render-entry.mjs",
+    "test": "node test-webapp.mjs && node test-global-skip.mjs && node test-state-sync.mjs"
+  },
+  "engines": {
+    "node": ">=20 <27"
+  },
+  "dependencies": {
+    "pg": "^8.23.1"
+  }
+}
