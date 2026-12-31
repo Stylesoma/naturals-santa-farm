@@ -1,0 +1,41 @@
+# Render Blueprint — one free Web Service (Mini App + Telegram bot) + one free Postgres
+# (persistent state; the free web service disk is ephemeral).
+# Deploy via Dashboard "New + → Blueprint" or the Render CLI/API.
+services:
+  - type: web
+    name: naturals-santa-farm
+    runtime: node
+    plan: free
+    region: singapore
+    branch: main
+    buildCommand: npm install --omit=dev
+    startCommand: node render-entry.mjs
+    healthCheckPath: /api/health
+    autoDeploy: true
+    envVars:
+      - key: NODE_VERSION
+        value: 26.15.1
+      - key: TELEGRAM_BOT_TOKEN
+        sync: false
+      - key: TELEGRAM_CHAT_ID
+        value: "1766367374"
+      - key: TELEGRAM_SCHEDULER
+        value: "on"
+      - key: CAMPAIGN_END
+        value: "2027-01-01T23:59:59+05:30"
+      - key: BOT_USERNAME
+        value: "natural345_bot"
+      - key: STATE_SYNC_MS
+        value: "3000"
+      - key: DATABASE_URL
+        fromDatabase:
+          name: naturals-santa-db
+          property: connectionString
+      - key: BOOTSTRAP_STATE_B64
+        sync: false
+databases:
+  - name: naturals-santa-db
+    plan: free
+    region: singapore
+    databaseName: naturals
+    user: naturals
