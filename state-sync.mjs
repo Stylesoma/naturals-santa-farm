@@ -80,6 +80,7 @@ export class StateStore {
     this.pool = pool;
     this.log = log;
     this.lastJson = null;
+    this.lastOwnWriteAt = null; // Postgres updated_at of the last row version written/loaded by this process
     this.timer = null;
     this.busy = false;
     this.failLoggedAt = 0;
@@ -93,21 +94,24 @@ export class StateStore {
 
   async save(map) {
     const json = JSON.stringify(map);
-    await this.pool.query(
-      'INSERT INTO app_state (id, data, updated_at) VALUES (1, $1::jsonb, now()) ON CONFLICT (id) DO UPDATE SET data = EXCLUDED.data, updated_at = now()',
+    const r = await this.pool.query(
+      'INSERT INTO app_state (id, data, updated_at) VALUES (1, $1::jsonb, now()) ON CONFLICT (id) DO UPDATE SET data = EXCLUDED.data, updated_at = now() RETURNING updated_at',
       [json]
     );
     this.lastJson = json;
+    this.lastOwnWriteAt = r.rows?.[0]?.updated_at || null;
+    return this.lastOwnWriteAt;
   }
 
   // Restore from Postgres if a snapshot exists; otherwise seed it from BOOTSTRAP_STATE_B64 (first deploy).
   async init({ bootstrapB64 = '' } = {}) {
     await this.ensureTable();
-    const r = await this.pool.query('SELECT data FROM app_state WHERE id = 1');
+    const r = await this.pool.query('SELECT data, updated_at FROM app_state WHERE id = 1');
     if (r.rows.length) {
       const map = r.rows[0].data && typeof r.rows[0].data === 'object' ? r.rows[0].data : {};
       const n = applyState(this.dir, map);
       this.lastJson = JSON.stringify(map);
+      this.lastOwnWriteAt = r.rows[0].updated_at || null;
       this.log(`state restored from Postgres (${n} files)`);
       return { source: 'postgres', files: n };
     }
@@ -137,9 +141,24 @@ export class StateStore {
     try {
       const map = collectState(this.dir);
       const json = JSON.stringify(map);
-      if (!force && json === this.lastJson) return { changed: false, files: Object.keys(map).length };
+      const files = Object.keys(map).length;
+      // Nothing different from the version this process already wrote/loaded: never rewrite the row.
+      // In particular an old instance's SIGTERM flush must not overwrite a newer database snapshot.
+      if (json === this.lastJson) return { changed: false, files };
+      // A fresh, still-empty instance has nothing worth persisting (keeps bootstrap applicable).
+      if (!files && this.lastJson === null) return { changed: false, files };
+      if (force && this.lastOwnWriteAt) {
+        // Before a shutdown flush, make sure no other writer (new deployment / manual seed) moved the row ahead.
+        const cur = await this.pool.query('SELECT updated_at FROM app_state WHERE id = 1');
+        const dbAt = cur.rows?.[0]?.updated_at ? new Date(cur.rows[0].updated_at) : null;
+        const ownAt = new Date(this.lastOwnWriteAt);
+        if (dbAt && dbAt.getTime() > ownAt.getTime() + 500) {
+          this.log('shutdown flush skipped: database has newer state');
+          return { changed: false, files, skipped: 'newer-db' };
+        }
+      }
       await this.save(map);
-      return { changed: true, files: Object.keys(map).length };
+      return { changed: true, files };
     } catch (e) {
       const now = Date.now();
       if (now - this.failLoggedAt > 30000) {
