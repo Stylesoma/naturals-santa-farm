@@ -31,7 +31,8 @@ const auth = process.env.WEBAPP_AUTH_MODULE
   ? await import(pathToFileURL(path.resolve(process.env.WEBAPP_AUTH_MODULE)).href)
   : realAuth;
 const { requestOtp, verifyOtpLogin, normalizeMobile, isValidMobile } = auth;
-const CAMPAIGN_END = Date.parse(getConfig().campaignEnd);
+// Optional hard cutoff; NaN = no fixed cutoff (farming follows the game's live `enabled` flag).
+const CAMPAIGN_END = Date.parse(getConfig().campaignEnd || '');
 const IST_OFFSET_MS = 5.5 * 3600 * 1000;
 const FARM_SCRIPT = path.join(DIR, 'farm.mjs');
 const WEBAPP_URL_FILE = path.join(DIR, '.webapp-url');
@@ -357,7 +358,7 @@ async function buildMePayload(tgUser, { forceLive = false } = {}) {
   return {
     ok: true,
     user: { id: tgId, firstName: profile.firstName, lastName: profile.lastName, username: profile.username },
-    app: { name: 'Santa Catch Farm', botUsername, url: appUrl, maxAccounts: MAX_ACCOUNTS, campaignEnd: new Date(CAMPAIGN_END).toISOString(), serverTime: Date.now() },
+    app: { name: 'Santa Catch Farm', botUsername, url: appUrl, maxAccounts: MAX_ACCOUNTS, campaignEnd: Number.isFinite(CAMPAIGN_END) ? new Date(CAMPAIGN_END).toISOString() : null, serverTime: Date.now() },
     prefs: profile.prefs,
     accounts: accountViews,
     pending: pendingList,
@@ -414,7 +415,7 @@ function flushPendingAuto() {
 const schedAttempt = new Map(); // id -> last attempt ms (throttle retries)
 function checkScheduler() {
   try {
-    if (Date.now() > CAMPAIGN_END) return;
+    if (Number.isFinite(CAMPAIGN_END) && Date.now() > CAMPAIGN_END) return;
     flushPendingAuto();
     const p = istParts();
     if (p.mi < 1) return; // hourly quota resets at the top of each IST hour; start from :01
