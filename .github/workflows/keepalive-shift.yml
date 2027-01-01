@@ -1,0 +1,64 @@
+name: keepalive-shift
+
+# Long-running keep-alive for the Render free web service (it spins down after 15 min without inbound traffic).
+# One manual dispatch keeps pinging /api/health every 5 minutes for ~21 hours using 4 chained jobs.
+# GitHub-hosted jobs are capped at 6 hours each; a workflow run can last up to 35 days.
+# Shift length: 64 iterations x 300 s = 320 min (5 h 20 min) per job.
+on:
+  workflow_dispatch:
+
+concurrency:
+  group: keepalive-shift
+  cancel-in-progress: false
+
+jobs:
+  shift1:
+    runs-on: ubuntu-latest
+    timeout-minutes: 345
+    steps:
+      - name: Ping every 5 minutes (shift 1 of 4)
+        run: |
+          for i in $(seq 1 64); do
+            printf '%s ping %s: ' "$(date -u +%FT%TZ)" "$i"
+            curl -fsS --max-time 40 --retry 2 --retry-delay 5 https://naturals-santa-farm.onrender.com/api/health && echo || echo 'FAILED (continuing)'
+            sleep 300
+          done
+  shift2:
+    needs: shift1
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 345
+    steps:
+      - name: Ping every 5 minutes (shift 2 of 4)
+        run: |
+          for i in $(seq 1 64); do
+            printf '%s ping %s: ' "$(date -u +%FT%TZ)" "$i"
+            curl -fsS --max-time 40 --retry 2 --retry-delay 5 https://naturals-santa-farm.onrender.com/api/health && echo || echo 'FAILED (continuing)'
+            sleep 300
+          done
+  shift3:
+    needs: shift2
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 345
+    steps:
+      - name: Ping every 5 minutes (shift 3 of 4)
+        run: |
+          for i in $(seq 1 64); do
+            printf '%s ping %s: ' "$(date -u +%FT%TZ)" "$i"
+            curl -fsS --max-time 40 --retry 2 --retry-delay 5 https://naturals-santa-farm.onrender.com/api/health && echo || echo 'FAILED (continuing)'
+            sleep 300
+          done
+  shift4:
+    needs: shift3
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 345
+    steps:
+      - name: Ping every 5 minutes (shift 4 of 4)
+        run: |
+          for i in $(seq 1 64); do
+            printf '%s ping %s: ' "$(date -u +%FT%TZ)" "$i"
+            curl -fsS --max-time 40 --retry 2 --retry-delay 5 https://naturals-santa-farm.onrender.com/api/health && echo || echo 'FAILED (continuing)'
+            sleep 300
+          done
