@@ -100,7 +100,7 @@ async function buildStatusText() {
   const lock = lockIsActive();
   const lines = [];
   lines.push('📊 Santa Catch status');
-  lines.push(`Time: ${fmtIST()} · campaign ends ${cfg.campaignEnd}`);
+  lines.push(`Time: ${fmtIST()} · ${Number.isFinite(Date.parse(cfg.campaignEnd || '')) ? `campaign ends ${cfg.campaignEnd}` : 'campaign end: follows server (no fixed cutoff)'}`);
   lines.push(`Farm: ${lock ? `running (pid ${lock.pid}, ${lock.mode}, started ${fmtIST(Date.parse(lock.startedAt))})` : 'idle'}`);
   lines.push(`Hourly scheduler: ${effectiveScheduler() ? 'ON' : 'OFF'}${botState.lastScheduledHour ? ` (last: ${botState.lastScheduledHour} IST hour)` : ''}`);
   if (!accounts.length) {
@@ -464,7 +464,8 @@ let schedulerBusy = false;
 async function checkScheduler() {
   if (schedulerBusy) return;
   const cfg = getConfig();
-  if (Date.now() > Date.parse(cfg.campaignEnd)) return;
+  const campaignEndMs = Date.parse(cfg.campaignEnd || '');
+  if (Number.isFinite(campaignEndMs) && Date.now() > campaignEndMs) return;
   if (!effectiveScheduler()) return;
   const p = istParts();
   if (p.mi !== 1) return;
