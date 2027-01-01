@@ -33,7 +33,13 @@ const MAX_PLAYS = Number(opt('--max', '0')); // 0 = unlimited
 const HORIZON = Number(opt('--horizon', '20'));
 const MIN_SCORE = Number(opt('--min-score', '110'));
 const MAX_MINUTES = Number(opt('--minutes', '0')); // hard cap per invocation (0 = unlimited)
-const CAMPAIGN_END = Date.parse(opt('--end', '2027-01-01T23:59:59+05:30'));
+// Optional hard cutoff (--end / CAMPAIGN_END). Unset or invalid = no cutoff (Infinity); the game's
+// own `santa_catch.enabled` flag / program_not_live errors decide when farming stops.
+const CAMPAIGN_END = (() => {
+  const raw = opt('--end', process.env.CAMPAIGN_END || '');
+  const t = raw ? Date.parse(raw) : NaN;
+  return Number.isFinite(t) ? t : Infinity;
+})();
 const ACCOUNT_FILTER = opt('--account', '').split(',').map((s) => s.trim()).filter(Boolean);
 const NOTIFY_ALWAYS = flag('--notify-always');
 const NO_NOTIFY = flag('--no-notify');
@@ -463,7 +469,7 @@ async function main() {
   }
   const state = loadState();
   const run = { startedAt: Date.now(), mode, played: 0, points: 0, accounts: {}, alerts: [], results: [] };
-  log('=== FARM START ===', `mode=${mode}`, 'accounts:', accounts.map((a) => a.name).join(','), 'horizon:', HORIZON, 'max:', MAX_PLAYS || 'unlimited', 'end:', new Date(CAMPAIGN_END).toISOString());
+  log('=== FARM START ===', `mode=${mode}`, 'accounts:', accounts.map((a) => a.name).join(','), 'horizon:', HORIZON, 'max:', MAX_PLAYS || 'unlimited', 'end:', Number.isFinite(CAMPAIGN_END) ? new Date(CAMPAIGN_END).toISOString() : 'none');
   try {
     const settled = await Promise.allSettled(accounts.map((a) => farmAccount(a, state, run)));
     run.results = settled.map((r, i) => ({ name: accounts[i].name, result: r.status === 'fulfilled' ? r.value : String(r.reason?.message || r.reason) }));
