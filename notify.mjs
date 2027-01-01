@@ -30,7 +30,9 @@ export function getConfig() {
     chatId: String(pick('TELEGRAM_CHAT_ID', '')),
     apiBase: pick('TELEGRAM_API_BASE', 'https://api.telegram.org').replace(/\/+$/, ''),
     scheduler: pick('TELEGRAM_SCHEDULER', 'on').toLowerCase() !== 'off',
-    campaignEnd: pick('CAMPAIGN_END', '2027-01-01T23:59:59+05:30'),
+    // Optional hard cutoff (ISO date). Empty/invalid = no fixed cutoff: the game's own `santa_catch.enabled`
+    // flag decides (the campaign stayed playable past the advertised 1 Jan 2027 end).
+    campaignEnd: pick('CAMPAIGN_END', ''),
   };
 }
 
